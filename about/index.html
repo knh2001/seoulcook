@@ -42,6 +42,11 @@
   .tl-event + .tl-event{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
   .tl-event .tl-summary{list-style:disc;padding-inline-start:1.25em;color:var(--ink-2);font-size:.95rem;max-width:62ch}
   .tl-summary li + li{margin-top:8px}
+  .tl-language:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-bottom:1rem;font-size:.85rem}
+  .tl-language select{font:inherit;color:var(--ink);background:var(--paper,#fff);border:1px solid var(--line);border-radius:2px;padding:.3rem .45rem}
+  #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language]{display:none}
+  html:not([lang="en"]) #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language="ko"],
+  html[lang="en"] #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language="en"]{display:revert}
   .tl-event .tl-fig{max-width:600px;margin:16px 0}
   .tl-event .tl-fig figcaption{white-space:normal;font-size:.8rem}
 </style>
@@ -118,18 +123,118 @@
             <span data-en>Agreement period <time datetime="2026-09-01">1 September 2026</time> to <time datetime="2027-02-28">28 February 2027</time></span>
           </p>
         </article>
-        <article class="tl-event">
-          <h3><span data-ko>‘콩의 주산지’ 두만강 유역서 K-푸드테크 꽃피운다… 서울쿡·중국 봉산식품, 전략적 업무협약 체결</span><span data-en>K-food tech in the Tumen River soybean region: SeoulCook and China’s Fengshan Foods sign a strategic agreement</span></h3>
-          <ul class="tl-summary">
-            <li><span data-ko><time datetime="2026-12-14">12월 14일</time> 중국 연길(옌지) 봉산식품 본사에서 협약식 개최</span><span data-en>Signing ceremony at Fengshan Foods’ headquarters in Yanji, China, on <time datetime="2026-12-14">14 December</time></span></li>
-            <li><span data-ko>옌지·용정 지방정부 관계자 참석 및 전폭적인 지원 약속</span><span data-en>Local government representatives from Yanji and Longjing in attendance, with a pledge of full support</span></li>
-            <li><span data-ko>양사 공동으로 콩 발효 미생물 연구소 설립, AI 스마트 공장 구축, 글로벌 공동 브랜드 개발 추진</span><span data-en>Joint plans to establish a soybean fermentation microbiology lab, build an AI-powered smart factory, and develop a joint global brand</span></li>
-          </ul>
+        <article class="tl-event" id="fengshan-agreement">
+          <label class="tl-language" hidden>
+            <span data-ko>협약 내용 언어</span><span data-en>Agreement language</span>
+            <select id="agreement-language">
+              <option value="ko" lang="ko">한국어</option>
+              <option value="en" lang="en">English</option>
+              <option value="es" lang="es">Español</option>
+              <option value="zh" lang="zh">简体中文</option>
+              <option value="ja" lang="ja">日本語</option>
+              <option value="ar" lang="ar">العربية</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="de" lang="de">Deutsch</option>
+              <option value="it" lang="it">Italiano</option>
+            </select>
+          </label>
+          <div lang="ko" dir="ltr" data-agreement-language="ko">
+            <h3>‘콩의 주산지’ 두만강 유역서 K-푸드테크 꽃피운다… 서울쿡·중국 봉산식품, 전략적 업무협약 체결</h3>
+            <ul class="tl-summary">
+              <li><time datetime="2026-12-14">12월 14일</time> 중국 연길(옌지) 봉산식품 본사에서 협약식 개최</li>
+              <li>옌지·용정 지방정부 관계자 참석 및 전폭적인 지원 약속</li>
+              <li>양사 공동으로 콩 발효 미생물 연구소 설립, AI 스마트 공장 구축, 글로벌 공동 브랜드 개발 추진</li>
+            </ul>
+          </div>
+          <div lang="en" dir="ltr" data-agreement-language="en">
+            <h3>K-food tech in the Tumen River soybean region: SeoulCook and China’s Fengshan Foods sign a strategic agreement</h3>
+            <ul class="tl-summary">
+              <li>Signing ceremony at Fengshan Foods’ headquarters in Yanji, China, on <time datetime="2026-12-14">14 December</time></li>
+              <li>Local government representatives from Yanji and Longjing in attendance, with a pledge of full support</li>
+              <li>Joint plans to establish a soybean fermentation microbiology lab, build an AI-powered smart factory, and develop a joint global brand</li>
+            </ul>
+          </div>
+          <div lang="es" dir="ltr" data-agreement-language="es">
+            <h3>Acuerdo estratégico con Fengshan Foods</h3>
+            <ul class="tl-summary">
+              <li>Ceremonia de firma el <time datetime="2026-12-14">14 de diciembre</time> en la sede de Fengshan Foods, en Yanji, China</li>
+              <li>Asistencia de representantes de los gobiernos locales de Yanji y Longjing, que se comprometieron a prestar todo su apoyo</li>
+              <li>Planes conjuntos para crear un laboratorio de microbiología de la fermentación de la soja, construir una fábrica inteligente con IA y desarrollar una marca global conjunta</li>
+            </ul>
+          </div>
+          <div lang="zh" dir="ltr" data-agreement-language="zh">
+            <h3>SeoulCook与中国锋山食品签署战略合作协议</h3>
+            <ul class="tl-summary">
+              <li><time datetime="2026-12-14">12月14日</time>在中国延吉锋山食品总部举行签约仪式</li>
+              <li>延吉、龙井两地政府代表出席，并承诺全力支持</li>
+              <li>双方共同推进大豆发酵微生物研究所设立、AI智能工厂建设及全球联合品牌开发</li>
+            </ul>
+          </div>
+          <div lang="ja" dir="ltr" data-agreement-language="ja">
+            <h3>ソウルクックと中国の鋒山食品が戦略的業務提携</h3>
+            <ul class="tl-summary">
+              <li><time datetime="2026-12-14">12月14日</time>、中国・延吉（イェンジ）の鋒山食品本社で調印式を開催</li>
+              <li>延吉市・龍井市の地方政府関係者が出席し、全面的な支援を表明</li>
+              <li>両社で大豆発酵微生物研究所の設立、AIスマート工場の建設、グローバル共同ブランドの開発を推進</li>
+            </ul>
+          </div>
+          <div lang="ar" dir="rtl" data-agreement-language="ar">
+            <h3>اتفاقية تعاون استراتيجي مع فنغشان للأغذية</h3>
+            <ul class="tl-summary">
+              <li>مراسم التوقيع في <time datetime="2026-12-14">14 ديسمبر</time> بمقر شركة فنغشان للأغذية في يانجي، الصين</li>
+              <li>حضور ممثلين عن الحكومتين المحليتين في يانجي ولونغجينغ وتعهدهم بتقديم الدعم الكامل</li>
+              <li>خطط مشتركة لإنشاء مختبر للأحياء الدقيقة المعنية بتخمير فول الصويا، وبناء مصنع ذكي مدعوم بالذكاء الاصطناعي، وتطوير علامة تجارية عالمية مشتركة</li>
+            </ul>
+          </div>
+          <div lang="fr" dir="ltr" data-agreement-language="fr">
+            <h3>Accord stratégique avec Fengshan Foods</h3>
+            <ul class="tl-summary">
+              <li>Cérémonie de signature le <time datetime="2026-12-14">14 décembre</time> au siège de Fengshan Foods, à Yanji, en Chine</li>
+              <li>Présence de représentants des autorités locales de Yanji et de Longjing, qui se sont engagés à apporter leur plein soutien</li>
+              <li>Projets communs de création d’un laboratoire de microbiologie de la fermentation du soja, de construction d’une usine intelligente pilotée par l’IA et de développement d’une marque mondiale commune</li>
+            </ul>
+          </div>
+          <div lang="de" dir="ltr" data-agreement-language="de">
+            <h3>Strategische Vereinbarung mit Fengshan Foods</h3>
+            <ul class="tl-summary">
+              <li>Unterzeichnung am <time datetime="2026-12-14">14. Dezember</time> am Hauptsitz von Fengshan Foods in Yanji, China</li>
+              <li>Teilnahme von Vertretern der Kommunalverwaltungen von Yanji und Longjing mit der Zusage umfassender Unterstützung</li>
+              <li>Gemeinsame Pläne für ein Labor zur Mikrobiologie der Sojafermentation, eine KI-gestützte intelligente Fabrik und eine gemeinsame globale Marke</li>
+            </ul>
+          </div>
+          <div lang="it" dir="ltr" data-agreement-language="it">
+            <h3>Accordo strategico con Fengshan Foods</h3>
+            <ul class="tl-summary">
+              <li>Cerimonia della firma il <time datetime="2026-12-14">14 dicembre</time> presso la sede di Fengshan Foods a Yanji, in Cina</li>
+              <li>Partecipazione di rappresentanti delle amministrazioni locali di Yanji e Longjing, con l’impegno a fornire pieno sostegno</li>
+              <li>Progetti congiunti per istituire un laboratorio di microbiologia della fermentazione della soia, costruire una fabbrica intelligente basata sull’IA e sviluppare un marchio globale comune</li>
+            </ul>
+          </div>
           <figure class="tl-fig">
             <img src="https://cdn.buddanews.com/news/photo/202612/1433_5497_5355.jpg" alt="서울쿡·봉산식품 협약식 / SeoulCook and Fengshan Foods signing ceremony" width="600" height="449" loading="lazy" decoding="async">
-            <figcaption><span data-ko>서울쿡과 봉산식품이 연길에서 맺은 전략적 업무협약 · 사진 출처 붓다뉴스</span><span data-en>SeoulCook and Fengshan Foods at the signing in Yanji. Photo source: Budda News.</span></figcaption>
+            <figcaption>
+              <span lang="ko" dir="ltr" data-agreement-language="ko">서울쿡과 봉산식품의 중국 연길 협약식 · 사진 붓다뉴스</span>
+              <span lang="en" dir="ltr" data-agreement-language="en">SeoulCook and Fengshan Foods at the signing in Yanji, China. Photo: Budda News</span>
+              <span lang="es" dir="ltr" data-agreement-language="es">SeoulCook y Fengshan Foods durante la firma en Yanji, China. Foto: Budda News</span>
+              <span lang="zh" dir="ltr" data-agreement-language="zh">SeoulCook与锋山食品在中国延吉举行签约仪式。图片来源：Budda News</span>
+              <span lang="ja" dir="ltr" data-agreement-language="ja">中国・延吉でのソウルクックと鋒山食品の調印式。写真：Budda News</span>
+              <span lang="ar" dir="rtl" data-agreement-language="ar">سول كوك وفنغشان للأغذية خلال مراسم التوقيع في يانجي، الصين. الصورة: بودا نيوز</span>
+              <span lang="fr" dir="ltr" data-agreement-language="fr">SeoulCook et Fengshan Foods lors de la signature à Yanji, en Chine. Photo : Budda News</span>
+              <span lang="de" dir="ltr" data-agreement-language="de">SeoulCook und Fengshan Foods bei der Unterzeichnung in Yanji, China. Foto: Budda News</span>
+              <span lang="it" dir="ltr" data-agreement-language="it">SeoulCook e Fengshan Foods alla firma a Yanji, in Cina. Foto: Budda News</span>
+            </figcaption>
           </figure>
-          <a class="btn btn-o btn-sm" href="https://www.buddanews.com/news/articleView.html?idxno=1433"><span data-ko>붓다뉴스 기사 원문 보기</span><span data-en>Read the original article on Budda News</span></a>
+          <a class="btn btn-o btn-sm" href="https://www.buddanews.com/news/articleView.html?idxno=1433">
+            <span lang="ko" dir="ltr" data-agreement-language="ko">붓다뉴스 기사 원문 보기</span>
+            <span lang="en" dir="ltr" data-agreement-language="en">Read the original article on Budda News</span>
+            <span lang="es" dir="ltr" data-agreement-language="es">Leer el artículo original en Budda News</span>
+            <span lang="zh" dir="ltr" data-agreement-language="zh">阅读 Budda News 原文</span>
+            <span lang="ja" dir="ltr" data-agreement-language="ja">Budda Newsの記事原文を読む</span>
+            <span lang="ar" dir="rtl" data-agreement-language="ar">قراءة المقال الأصلي في بودا نيوز</span>
+            <span lang="fr" dir="ltr" data-agreement-language="fr">Lire l’article original sur Budda News</span>
+            <span lang="de" dir="ltr" data-agreement-language="de">Originalartikel bei Budda News lesen</span>
+            <span lang="it" dir="ltr" data-agreement-language="it">Leggi l’articolo originale su Budda News</span>
+          </a>
         </article>
       </div>
     </div>
@@ -229,5 +334,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/collections.js?v=20261118" defer></script>
+<script src="/assets/js/agreement-language-20261217.js" defer></script>
 </body>
 </html>
