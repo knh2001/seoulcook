@@ -5,7 +5,7 @@
   var language = params.get('lang') || 'ko';
   var languages = ['ko','en','es','zh','ja','ar','fr','de','it'];
   if (languages.indexOf(language) === -1) language = 'ko';
-  var ui = language === 'ko' ? 'ko' : 'en';document.documentElement.lang = ui;
+  var korean = language === 'ko';
   var id = params.get('document') || 'complete';
   if (['complete','company','products'].indexOf(id) === -1) id = 'complete';
   var pages = document.getElementById('print-pages');
@@ -13,12 +13,13 @@
   var retry = document.getElementById('print-retry');
   var status = document.getElementById('print-status');
   var title = document.getElementById('print-title');
-  var back = document.getElementById('catalogue-back');back.href = '/catalogues/' + (ui === 'en' ? '?lang=en' : '');
-  var text = ui === 'ko' ? {
+  var back = document.getElementById('catalogue-back');back.href = '/catalogues/?lang=' + language;
+  var text = korean ? {
     loading:'문서를 준비하고 있습니다.',ready:'A4 · 인쇄 배율 100% 또는 실제 크기를 선택해 주세요.',failed:'문서를 불러오지 못했습니다. 다시 시도해 주세요.',printing:'인쇄 창이 열립니다. 열리지 않으면 인쇄하기 버튼을 선택해 주세요.'
   } : {
     loading:'Preparing your document.',ready:'A4 · Select 100% scale or Actual size when printing.',failed:'We could not load the document. Please try again.',printing:'The print window will open. If it does not, select Print.'
   };
+  function label(key) { return korean ? text[key] : window.siteText(text[key]); }
   var svgNS = 'http://www.w3.org/2000/svg';
   var permitted = ['svg','g','defs','path','rect','circle','ellipse','polygon','polyline','line','text','tspan','image','use','clipPath','mask','linearGradient','radialGradient','stop','pattern','symbol','filter','feColorMatrix','title','desc'];
   var automaticDone = false;
@@ -64,27 +65,27 @@
       });
     }));
   }
-  function print() {if (document.body.dataset.printReady !== 'true') return;status.textContent = text.printing;window.print();}
+  function print() {if (document.body.dataset.printReady !== 'true') return;status.textContent = label('printing');window.print();}
   async function load() {
-    document.body.removeAttribute('data-print-ready');button.disabled = true;retry.hidden = true;pages.setAttribute('aria-busy','true');pages.replaceChildren();status.textContent = text.loading;
+    document.body.removeAttribute('data-print-ready');button.disabled = true;retry.hidden = true;pages.setAttribute('aria-busy','true');pages.replaceChildren();status.textContent = label('loading');
     try {
       var response = await fetch('/assets/catalogues/manifest-20261217-milestones.json',{cache:'no-cache'});if (!response.ok) throw new Error('Catalogue unavailable');
       var manifest = await response.json();if (!manifest || !Array.isArray(manifest.documents)) throw new Error('Invalid catalogue list');
       var doc = manifest.documents.find(function (item) {return item.id === id && item.language === language;});
       if (!doc || !Array.isArray(doc.print_pages) || !doc.print_pages.length || doc.print_pages.length > 100) throw new Error('Print pages unavailable');
       if (doc.print_pages.length !== Number(doc.pages)) throw new Error('Incomplete print pages');
-      title.textContent = doc.title;document.title = doc.title + (ui === 'ko' ? ' · 인쇄' : ' · Print');
+      title.textContent = doc.title;document.title = doc.title + ' · ' + (korean ? '인쇄' : window.siteText('Print'));
       var rendered = await Promise.all(doc.print_pages.map(async function (path,index) {
         var pageResponse = await fetch(localAsset(path,'.svg'),{cache:'force-cache'});if (!pageResponse.ok) throw new Error('Print page unavailable');
-        var section = document.createElement('section');section.className = 'print-page';section.setAttribute('aria-label',(ui === 'ko' ? '쪽 ' : 'Page ') + (index + 1));section.append(sanitise(await pageResponse.text(),index));return section;
+        var section = document.createElement('section');section.className = 'print-page';section.setAttribute('aria-label',(korean ? '쪽' : window.siteText('Page')) + ' ' + (index + 1));section.append(sanitise(await pageResponse.text(),index));return section;
       }));
       rendered.forEach(function (section) {pages.append(section);});await waitForImages();
-      document.body.dataset.printReady = 'true';pages.setAttribute('aria-busy','false');button.disabled = false;status.textContent = text.ready;
+      document.body.dataset.printReady = 'true';pages.setAttribute('aria-busy','false');button.disabled = false;status.textContent = label('ready');
       if (params.get('auto') === '1' && !automaticDone) {automaticDone = true;await new Promise(function (resolve) {requestAnimationFrame(function () {requestAnimationFrame(resolve);});});print();}
     } catch (e) {
-      pages.replaceChildren();pages.setAttribute('aria-busy','false');status.textContent = text.failed;retry.hidden = false;
+      pages.replaceChildren();pages.setAttribute('aria-busy','false');status.textContent = label('failed');retry.hidden = false;
     }
   }
   button.addEventListener('click',print);retry.addEventListener('click',load);
-  load();
+  window.siteLanguageReady.then(load);
 })();

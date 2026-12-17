@@ -1,5 +1,5 @@
 /* SsamSsam by SeoulCook Artisan — site behaviour
-   - bilingual KO/EN toggle (?lang= param, no storage APIs)
+   - site-wide language selection, carried by the lang query parameter
    - mobile navigation
    - scroll reveal
    - inquiry form: posts to FORM_ENDPOINT if configured, otherwise opens mail client
@@ -33,62 +33,138 @@
       ph: 'Products of interest, target volume (MOQ), required lead time, retail channel.'
     }
   };
-  function t(k) { return STR[LANG][k]; }
+  var localeNames = {
+    ko: '한국어', en: 'English', es: 'Español', zh: '简体中文', ja: '日本語',
+    ar: 'العربية', fr: 'Français', de: 'Deutsch', it: 'Italiano'
+  };
+  var selector = document.getElementById('site-language');
+  var dictionary = {};
+  var nextRequest = 0;
+  var localeFiles = {};
+  var skip = '[data-ko],[data-agreement-language],script,style,template,noscript,textarea,svg,#site-language,#catalogue-language';
 
-  /* ---------------- language ---------------- */
-  function setLang(l, push) {
-    LANG = (l === 'en') ? 'en' : 'ko';
-    html.lang = LANG;
+  function normalize(value) { return value.replace(/\s+/g, ' ').trim(); }
+  function localized(value) {
+    var key = normalize(value || '');
+    var translation = Object.prototype.hasOwnProperty.call(dictionary, key) ? dictionary[key] : '';
+    return translation ? value.replace(/\S[\s\S]*?\S(?=\s*$)|\S(?=\s*$)/, function () { return translation; }) : value;
+  }
+  function t(key) { return LANG === 'ko' ? STR.ko[key] : localized(STR.en[key]); }
+  window.siteText = localized;
 
-    /* Mark the inactive-language nodes as non-translatable. Both KO and EN
-       copy live in the DOM at once; without this a browser translator can
-       misread the page language and re-translate already-correct copy. */
-    document.querySelectorAll('[data-ko],[data-en]').forEach(function (el) {
-      var isActive = el.hasAttribute(LANG === 'en' ? 'data-en' : 'data-ko');
-      if (isActive) el.removeAttribute('translate');
-      else el.setAttribute('translate', 'no');
-    });
-
-    var ko = document.getElementById('lang-ko');
-    var en = document.getElementById('lang-en');
-    if (ko) ko.setAttribute('aria-pressed', String(LANG === 'ko'));
-    if (en) en.setAttribute('aria-pressed', String(LANG === 'en'));
-
-    document.querySelectorAll('[data-t-ko]').forEach(function (el) {
-      var v = el.getAttribute(LANG === 'en' ? 'data-t-en' : 'data-t-ko');
-      if (v === null) return;
-      if (el.tagName === 'OPTION') el.textContent = v;
-      else if ('placeholder' in el) el.placeholder = v;
-      else el.textContent = v;
-    });
-
-    var ttl = document.body.getAttribute(LANG === 'en' ? 'data-title-en' : 'data-title-ko');
-    if (ttl) document.title = ttl;
-    var dsc = document.body.getAttribute(LANG === 'en' ? 'data-desc-en' : 'data-desc-ko');
-    var m = document.querySelector('meta[name="description"]');
-    if (dsc && m) m.setAttribute('content', dsc);
-
-    document.querySelectorAll('a[href]').forEach(function (a) {
-      var h = a.getAttribute('href');
-      if (!h || /^(https?:|mailto:|tel:|#)/.test(h)) return;
-      var hash = '', qi;
-      var i = h.indexOf('#');
-      if (i > -1) { hash = h.slice(i); h = h.slice(0, i); }
-      qi = h.indexOf('?');
-      if (qi > -1) h = h.slice(0, qi);
-      a.setAttribute('href', h + (LANG === 'en' ? '?lang=en' : '') + hash);
-    });
-
-    if (push && window.history && history.replaceState) {
-      var u = location.pathname + (LANG === 'en' ? '?lang=en' : '') + location.hash;
-      history.replaceState(null, '', u);
+  var nodes = [];
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (normalize(node.nodeValue) && node.parentElement && !node.parentElement.closest(skip)) {
+      nodes.push({ node: node, source: node.nodeValue });
     }
   }
-  window.setLang = setLang;
+  var attributes = [];
+  document.querySelectorAll('[alt],[aria-label],[title]').forEach(function (element) {
+    if (element.closest(skip)) return;
+    ['alt', 'aria-label', 'title'].forEach(function (name) {
+      if (element.hasAttribute(name)) attributes.push({ element: element, name: name, source: element.getAttribute(name) });
+    });
+  });
 
-  var qs = new URLSearchParams(location.search).get('lang');
-  if (qs === 'en' || qs === 'ko') setLang(qs, false);
-  else setLang((navigator.language || 'ko').slice(0, 2) === 'ko' ? 'ko' : 'en', false);
+  function known(language) { return Object.prototype.hasOwnProperty.call(localeNames, language); }
+
+  function preserveLanguageInLinks() {
+    document.querySelectorAll('a[href]').forEach(function (link) {
+      var href = link.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      var url = new URL(href, location.href);
+      if (url.origin !== location.origin || url.pathname.startsWith('/assets/') || link.hasAttribute('download') ||
+          link.hasAttribute('data-catalogue-print') || !url.pathname.endsWith('/')) return;
+      url.searchParams.set('lang', LANG);
+      link.setAttribute('href', url.pathname + url.search + url.hash);
+    });
+  }
+
+  function renderLanguage(language, translations, updateAddress) {
+    LANG = language;
+    dictionary = translations;
+    nodes.forEach(function (item) {
+      if (item.node.isConnected) item.node.nodeValue = localized(item.source);
+    });
+    attributes.forEach(function (item) {
+      if (item.element.isConnected) item.element.setAttribute(item.name, localized(item.source));
+    });
+    html.lang = language;
+    html.dir = language === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('[data-ko],[data-en]').forEach(function (element) {
+      if (element.hasAttribute(LANG === 'ko' ? 'data-ko' : 'data-en')) element.removeAttribute('translate');
+      else element.setAttribute('translate', 'no');
+      if (element.hasAttribute('data-en')) element.lang = LANG === 'ko' ? 'en' : LANG;
+    });
+    document.querySelectorAll('[data-agreement-language]').forEach(function (element) {
+      element.hidden = element.dataset.agreementLanguage !== LANG;
+    });
+    if (selector) {
+      selector.value = LANG;
+      selector.setAttribute('aria-label', LANG === 'ko' ? '언어 선택' : localized('Language'));
+    }
+
+    document.querySelectorAll('[data-t-ko]').forEach(function (element) {
+      var value = element.getAttribute(LANG === 'ko' ? 'data-t-ko' : 'data-t-en');
+      if (value === null) return;
+      value = localized(value);
+      if (element.tagName === 'OPTION') element.textContent = value;
+      else if ('placeholder' in element) element.placeholder = value;
+      else element.textContent = value;
+    });
+
+    var title = document.body.getAttribute(LANG === 'ko' ? 'data-title-ko' : 'data-title-en');
+    if (title) document.title = localized(title);
+    var description = document.body.getAttribute(LANG === 'ko' ? 'data-desc-ko' : 'data-desc-en');
+    var meta = document.querySelector('meta[name="description"]');
+    if (description && meta) meta.setAttribute('content', localized(description));
+    preserveLanguageInLinks();
+
+    if (updateAddress) {
+      var url = new URL(location.href);
+      url.searchParams.set('lang', LANG);
+      url.searchParams.delete('agreement');
+      history.replaceState(null, '', url);
+    }
+    document.dispatchEvent(new CustomEvent('site-language-changed', { detail: LANG }));
+  }
+
+  function setLang(language, updateAddress) {
+    if (!known(language)) language = 'en';
+    var request = ++nextRequest;
+    if (language === 'ko' || language === 'en') {
+      renderLanguage(language, {}, updateAddress);
+      return Promise.resolve(language);
+    }
+    if (!localeFiles[language]) {
+      localeFiles[language] = fetch('/assets/i18n/20261217/' + language + '.json')
+        .then(function (response) {
+          if (!response.ok) throw new Error('Language file unavailable');
+          return response.json();
+        }).catch(function (error) {
+          delete localeFiles[language];
+          throw error;
+        });
+    }
+    return localeFiles[language].then(function (translations) {
+      if (request === nextRequest) renderLanguage(language, translations, updateAddress);
+      return language;
+    }).catch(function () {
+      if (request === nextRequest) {
+        renderLanguage('en', {}, false);
+        toast('This language is temporarily unavailable. Please try again.');
+      }
+      return 'en';
+    });
+  }
+  if (selector) selector.addEventListener('change', function () { setLang(selector.value, true); });
+  var params = new URLSearchParams(location.search);
+  var requested = params.get('lang') || params.get('agreement');
+  var browserLanguage = (navigator.language || 'ko').slice(0, 2);
+  var initial = known(requested) ? requested : (known(browserLanguage) ? browserLanguage : 'en');
+  window.siteLanguageReady = setLang(initial, false);
 
   /* ---------------- mobile nav ---------------- */
   var burger = document.getElementById('burger');

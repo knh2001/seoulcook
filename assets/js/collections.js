@@ -5,7 +5,8 @@
   var oldProductAnchors = ['#ssamssam', '#hotssam', '#tossam', '#gossam'];
   if (/^\/products\/?$/.test(location.pathname) && oldProductAnchors.indexOf(location.hash.toLowerCase()) !== -1) {
     var lang = new URLSearchParams(location.search).get('lang');
-    var destination = '/products/ssamssam/' + (lang === 'en' || lang === 'ko' ? '?lang=' + lang : '') + location.hash;
+    var supported = ['ko', 'en', 'es', 'zh', 'ja', 'ar', 'fr', 'de', 'it'];
+    var destination = '/products/ssamssam/' + (supported.includes(lang) ? '?lang=' + lang : '') + location.hash;
     location.replace(destination);
     return;
   }

@@ -27,7 +27,7 @@ HIGHLIGHT = '#183b31'
 
 
 def source_tag(lang):
-    return f'lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}" data-agreement-language="{lang}"'
+    return f'lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}" data-agreement-language="{lang}"' + (' hidden' if lang != 'ko' else '')
 
 
 def render_about():
@@ -37,30 +37,12 @@ def render_about():
     editions = [match for match in event.finditer(content) if 'idxno=1433' in match.group()]
     assert len(editions) == 1, 'Expected a single Fengshan agreement'
     old_event = editions[0].group()
-    script = '<script src="/assets/js/agreement-language-20261217.js" defer></script>'
-    css = '\n'.join([
-        '  .tl-event .tl-summary{list-style:disc;padding-inline-start:1.25em;color:var(--ink-2);font-size:.95rem;max-width:62ch}',
-        '  .tl-summary li + li{margin-top:8px}',
-        '  .tl-language:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-bottom:1rem;font-size:.85rem}',
-        '  .tl-language select{font:inherit;color:var(--ink);background:var(--paper,#fff);border:1px solid var(--line);border-radius:2px;padding:.3rem .45rem}',
-        '  #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language]{display:none}',
-        '  html:not([lang="en"]) #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language="ko"],',
-        '  html[lang="en"] #fengshan-agreement:not([data-agreement-localized]) [data-agreement-language="en"]{display:revert}',
-    ])
-    css_start = '  .tl-event .tl-summary{'
+    legacy_script = '<script src="/assets/js/agreement-language-20261217.js" defer></script>'
     photo_tag = re.search(r'            <img [^\n]+', old_event).group()
     headline_ko = '‘콩의 주산지’ 두만강 유역서 K-푸드테크 꽃피운다… 서울쿡·중국 봉산식품, 전략적 업무협약 체결'
     headline_en = 'K-food tech in the Tumen River soybean region: SeoulCook and China’s Fengshan Foods sign a strategic agreement'
 
-    new_event = [
-        '        <article class="tl-event" id="fengshan-agreement">',
-        '          <label class="tl-language" hidden>',
-        '            <span data-ko>협약 내용 언어</span><span data-en>Agreement language</span>',
-        '            <select id="agreement-language">',
-    ]
-    for lang, copy in TRANSLATIONS.items():
-        new_event.append(f'              <option value="{lang}" lang="{lang}">{escape(copy["name"])}</option>')
-    new_event.extend(['            </select>', '          </label>'])
+    new_event = ['        <article class="tl-event" id="fengshan-agreement">']
     for lang, copy in TRANSLATIONS.items():
         headline = {'ko': headline_ko, 'en': headline_en}.get(lang, copy['title'])
         date = f'<time datetime="{DATE}">{escape(copy["date"])}</time>'
@@ -84,13 +66,26 @@ def render_about():
     new_event.extend(['          </a>', '        </article>'])
 
     content = content.replace(old_event, '\n'.join(new_event), 1)
-    if script not in content:
-        css_end = '  .tl-summary li + li{margin-top:8px}'
-        assert css_start in content and css_end in content
-        start = content.index(css_start)
-        end = content.index(css_end, start) + len(css_end)
-        content = content[:start] + css + content[end:]
-        content = content.replace('</body>', script + '\n</body>', 1)
+    content = content.replace(legacy_script + '\n', '')
+    content = '\n'.join(
+        line for line in content.split('\n')
+        if '.tl-language' not in line and '[data-agreement-localized]' not in line
+    )
+
+    gist_pattern = re.compile(r'        <article class="tl-event"(?: id="gist-research-agreement")?>\n(?:(?!        </article>)[\s\S])*?        </article>')
+    gist_matches = [match.group() for match in gist_pattern.finditer(content)
+                    if '2027-02-28' in match.group() or 'id="gist-research-agreement"' in match.group()]
+    assert len(gist_matches) == 1
+    gist = ['        <article class="tl-event" id="gist-research-agreement">']
+    for lang, copy in TRANSLATIONS.items():
+        gist.extend([
+            f'          <div {source_tag(lang)}>',
+            f'            <h3>{escape(copy["gist"])}</h3>',
+            f'            <p>{escape(copy["gist_period"])}</p>',
+            '          </div>',
+        ])
+    gist.append('        </article>')
+    content = content.replace(gist_matches[0], '\n'.join(gist), 1)
     path.write_text(content)
 
 
@@ -175,11 +170,14 @@ def build_documents(photo):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('photo', type=Path, help='Original signing photo from Budda News')
+    parser.add_argument('photo', type=Path, nargs='?', help='Original signing photo from Budda News')
+    parser.add_argument('--site-only', action='store_true', help='Refresh the brand story without changing the PDFs')
     args = parser.parse_args()
-    assert sha256(args.photo.read_bytes()).hexdigest() == PHOTO_DIGEST, 'Original signing photo required'
+    if not args.site_only and (args.photo is None or sha256(args.photo.read_bytes()).hexdigest() != PHOTO_DIGEST):
+        parser.error('Original signing photo required for PDF generation')
     render_about()
-    build_documents(args.photo)
+    if not args.site_only:
+        build_documents(args.photo)
 
 
 if __name__ == '__main__':

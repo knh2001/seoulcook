@@ -23,7 +23,7 @@
       limited: 'Too many requests. Please try again in one minute.'
     }
   };
-  function language() { return document.documentElement.lang === 'en' ? 'en' : 'ko'; }
+  function language() { return document.documentElement.lang === 'ko' ? 'ko' : 'en'; }
   function loadChallenge() {
     if (window.turnstile) return Promise.resolve(window.turnstile);
     return new Promise(function (resolve, reject) {
@@ -42,7 +42,8 @@
     var token = '', widget, challenge, busy = false, state = 'loading', reference = '';
     function show(next, id) {
       state = next; reference = id || '';
-      status.textContent = copy[language()][state] + reference;
+      var message = copy[language()][state];
+      status.textContent = (language() === 'ko' || !window.siteText ? message : window.siteText(message)) + reference;
     }
     function setToken(value) { token = value; button.disabled = busy || !token; }
     button.disabled = true;

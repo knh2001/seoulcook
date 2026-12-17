@@ -1,7 +1,7 @@
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:#141414;background:#efeeeb;font-synthesis:none}
 *{box-sizing:border-box}
 body{margin:0;line-height:1.6}
-html:not([lang="en"]) [data-en],html[lang="en"] [data-ko]{display:none!important}
+html[lang="ko"] [data-en],html:not([lang="ko"]) [data-ko]{display:none!important}
 .print-controls{max-width:1100px;margin:0 auto;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .print-controls a{color:#4a4a48;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .print-controls h1{font-size:22px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
